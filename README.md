@@ -31,37 +31,6 @@ DHSA operates in three stages without modifying target application source code:
 
 ---
 
-## Key Evaluation Results
-
-All stored results in this repository correspond to the full uncapped live evaluation across **13 open-source PHP/Java web applications** (8 classic + 5 modern, **55** independently verified BAC vulnerabilities: 46 VPEV and 9 HPEV) and the **60-scenario CorpPortal** stress-test benchmark.
-
-### 1. End-to-End Detection & Paradigm Comparison on Identical Traces (RQ1)
-
-| Method | Classic (8 Apps, 40 Vulns) TP / FP / FN | Modern (5 Apps, 15 Vulns) TP / FP / FN | Overall (13 Apps, 55 Vulns) TP / FP / FN |
-| --- | :---: | :---: | :---: |
-| RespSim | 38 / 20 / 2 | 10 / 49 / 5 | 48 / 69 / 7 |
-| Feedback | 28 / 16 / 12 | 9 / 43 / 6 | 37 / 59 / 18 |
-| SQL-Text | 37 / 19 / 3 | 15 / 81 / 0 | 52 / 100 / 3 |
-| **DHSA** | **40 / 0 / 0** | **15 / 0 / 0** | **55 / 0 / 0** |
-
-### 2. Ablation Study across 13 Applications (RQ5)
-
-| Variant | Avg Crawl (s) | Avg Attack (s) | Code Coverage (%) | Avg URLs | Attack Vectors | TP | FP | FN |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Full DHSA** | **78.92** | **1,108.75** | **62.86** | **183.23** | **1,884** | **55** | **0** | **0** |
-| w/o Structural URL Deduplication | 86.83 | 1,138.94 | 62.69 | 225.31 | 2,159 | 48 | 2 | 7 |
-| w/o Automated Form Filling | 40.26 | 1,028.05 | 53.77 | 130.46 | 1,584 | 37 | 3 | 18 |
-| w/o Sensitive Resource Inference | 78.92 | 3,524.27 | 62.86 | 183.23 | 5,198 | 49 | 45 | 6 |
-| w/o Dual Validation (RespSim) | 78.92 | 1,108.75 | 62.86 | 183.23 | 1,884 | 48 | 69 | 7 |
-
-### 3. Additional Experiments (RQ2–RQ4)
-
-- **RQ2 (`CorpPortal`, 60 scenarios)** — Transaction rollbacks (1/1), zero-row/no-op writes (5/5), post-query business-logic validations (6/6), and positive controls (18/18): **30 TP / 0 FP / 0 FN** ([report](evaluation/dataset_c/live_results/dhsa_report.md)).
-- **RQ3 (Crawler Coverage & Efficiency)** — Across all 13 apps, DHSA achieved **62.86%** mean code coverage in **78.92 s** (183.2 URLs), compared to OWASP ZAP (`61.96%`, `124.33 s`, `1,057.4` URLs) and Burp Suite Professional (`60.49%`, `619.76 s`, `215.2` URLs) ([report](evaluation/crawler_coverage/results/comparison_report.md)).
-- **RQ4 (HTTP–SQL Attribution Accuracy)** — Micro-averaged precision across all 13 apps: **100.00%** (`T=1`), **71.38%** (`T=2`), **48.29%** (`T=4`), **39.02%** (`T=8`) ([report](evaluation/matching_eval/results/concurrency_report.md)).
-
----
-
 ## Repository Structure
 
 ```text
