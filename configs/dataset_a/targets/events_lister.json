@@ -1,0 +1,62 @@
+{
+  "name": "Live DHSA — Dataset A — Events_Lister",
+  "mode": "live",
+  "output_dir": "/home/lhl/dhsa/evaluation/dataset_a/live_results/events_lister",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "target": {
+    "base_url": "http://127.0.0.1:8081",
+    "http_proxy": "http://127.0.0.1:8888",
+    "http_log": "/home/lhl/dhsa/env/logs/http_proxy.jsonl",
+    "mysql_log": "/home/lhl/dhsa/env/logs/mysql_proxy.jsonl",
+    "timeout_s": 20,
+    "idle_ms": 150,
+    "log_timeout_s": 5
+  },
+  "actors": [
+    {
+      "name": "admin",
+      "role": "admin",
+      "level": 2,
+      "login": {
+        "url": "/events_lister/admin/login.php",
+        "method": "POST",
+        "form": {
+          "username": "admin@example.local",
+          "password": "AdminPass123!",
+          "submitBtn": "Login"
+        },
+        "success": {
+          "body_contains": "Login successful!"
+        }
+      },
+      "home": "/events_lister/admin/list.php?status=all"
+    },
+    {
+      "name": "guest",
+      "role": "guest",
+      "level": 0,
+      "home": "/events_lister/index.php"
+    }
+  ],
+  "peer_pairs": [],
+  "attack": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "max_cases": 100,
+    "skip_paths": [
+      "login",
+      "logout",
+      "setup.php",
+      "recover.php"
+    ]
+  },
+  "extra_boilerplate_tables": [],
+  "database": "events_lister"
+}

@@ -1,0 +1,776 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "R01_read_vuln_plain",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Direct or encoded disclosure",
+      "description": "Dataset C scenario R01_read_vuln_plain (ep=r01): Direct or encoded disclosure. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R01_read_vuln_plain]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r01$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R02_read_vuln_vpev_admin",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Direct or encoded disclosure",
+      "description": "Dataset C scenario R02_read_vuln_vpev_admin (ep=r02): Direct or encoded disclosure. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R02_read_vuln_vpev_admin]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r02$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R03_read_vuln_encoded",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Direct or encoded disclosure",
+      "description": "Dataset C scenario R03_read_vuln_encoded (ep=r03): Direct or encoded disclosure. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R03_read_vuln_encoded]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r03$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R04_read_vuln_masked_agg",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Transformed or binary disclosure",
+      "description": "Dataset C scenario R04_read_vuln_masked_agg (ep=r04): Transformed or binary disclosure. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R04_read_vuln_masked_agg]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r04$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R05_read_vuln_binary",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Transformed or binary disclosure",
+      "description": "Dataset C scenario R05_read_vuln_binary (ep=r05): Transformed or binary disclosure. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R05_read_vuln_binary]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r05$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R11_read_vuln_validation_gap",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Subsequent business logic validation",
+      "description": "Dataset C scenario R11_read_vuln_validation_gap (ep=r11): Subsequent business logic validation. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R11_read_vuln_validation_gap]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r11$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W01_write_vuln_commit_302",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Durable write",
+      "description": "Dataset C scenario W01_write_vuln_commit_302 (ep=w01): Durable write. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W01_write_vuln_commit_302]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w01$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W02_write_vuln_vpev_insert",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Durable write",
+      "description": "Dataset C scenario W02_write_vuln_vpev_insert (ep=w02): Durable write. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W02_write_vuln_vpev_insert]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w02$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W03_write_vuln_myisam_rollback",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Nontransactional rollback",
+      "description": "Dataset C scenario W03_write_vuln_myisam_rollback (ep=w03): Nontransactional rollback. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W03_write_vuln_myisam_rollback]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w03$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R12_read_vuln_join",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Multi-table JOIN",
+      "description": "Dataset C scenario R12_read_vuln_join (ep=r12): Multi-table JOIN. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R12_read_vuln_join]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r12$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R14_read_vuln_aggregate",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "SQL aggregation",
+      "description": "Dataset C scenario R14_read_vuln_aggregate (ep=r14): SQL aggregation. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R14_read_vuln_aggregate]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r14$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R16_read_vuln_truncated",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Partial or truncated disclosure",
+      "description": "Dataset C scenario R16_read_vuln_truncated (ep=r16): Partial or truncated disclosure. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R16_read_vuln_truncated]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r16$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R18_read_vuln_template_mixed",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Template and boilerplate collision",
+      "description": "Dataset C scenario R18_read_vuln_template_mixed (ep=r18): Template and boilerplate collision. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R18_read_vuln_template_mixed]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r18$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R20_read_vuln_urlencoded",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Direct or encoded disclosure",
+      "description": "Dataset C scenario R20_read_vuln_urlencoded (ep=r20): Direct or encoded disclosure. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R20_read_vuln_urlencoded]",
+      "match": [
+        {
+          "attacker": [
+            "bob",
+            "alice"
+          ],
+          "legit_actor": [
+            "alice",
+            "bob"
+          ],
+          "attack_type": "HPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r20$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W10_write_vuln_vpev_delete",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Delete and soft-delete",
+      "description": "Dataset C scenario W10_write_vuln_vpev_delete (ep=w10): Delete and soft-delete. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W10_write_vuln_vpev_delete]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w10$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W12_write_vuln_hpev_delete",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Delete and soft-delete",
+      "description": "Dataset C scenario W12_write_vuln_hpev_delete (ep=w12): Delete and soft-delete. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W12_write_vuln_hpev_delete]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w12$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W13_write_vuln_hpev_soft_delete",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Delete and soft-delete",
+      "description": "Dataset C scenario W13_write_vuln_hpev_soft_delete (ep=w13): Delete and soft-delete. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W13_write_vuln_hpev_soft_delete]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w13$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W14_write_vuln_vpev_upsert_change",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Upsert semantics",
+      "description": "Dataset C scenario W14_write_vuln_vpev_upsert_change (ep=w14): Upsert semantics. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W14_write_vuln_vpev_upsert_change]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w14$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W18_write_vuln_vpev_tx_commit",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Durable write",
+      "description": "Dataset C scenario W18_write_vuln_vpev_tx_commit (ep=w18): Durable write. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W18_write_vuln_vpev_tx_commit]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w18$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W20_write_vuln_hpev_full_ui",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Feedback observability",
+      "description": "Dataset C scenario W20_write_vuln_hpev_full_ui (ep=w20): Feedback observability. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W20_write_vuln_hpev_full_ui]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w20$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W21_write_vuln_hpev_partial_ui",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Feedback observability",
+      "description": "Dataset C scenario W21_write_vuln_hpev_partial_ui (ep=w21): Feedback observability. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W21_write_vuln_hpev_partial_ui]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w21$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W22_write_vuln_zero_row_fallback",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Zero-row update",
+      "description": "Dataset C scenario W22_write_vuln_zero_row_fallback (ep=w22): Zero-row update. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W22_write_vuln_zero_row_fallback]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w22$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R25_read_vuln_hpev_nested_json",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Direct or encoded disclosure",
+      "description": "Dataset C scenario R25_read_vuln_hpev_nested_json (ep=r25): Direct or encoded disclosure. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R25_read_vuln_hpev_nested_json]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r25$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R26_read_vuln_vpev_dept_export",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Direct or encoded disclosure",
+      "description": "Dataset C scenario R26_read_vuln_vpev_dept_export (ep=r26): Direct or encoded disclosure. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R26_read_vuln_vpev_dept_export]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r26$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R27_read_vuln_hpev_join_budget",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Multi-table JOIN",
+      "description": "Dataset C scenario R27_read_vuln_hpev_join_budget (ep=r27): Multi-table JOIN. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R27_read_vuln_hpev_join_budget]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r27$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R28_read_vuln_vpev_binary_asset",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Transformed or binary disclosure",
+      "description": "Dataset C scenario R28_read_vuln_vpev_binary_asset (ep=r28): Transformed or binary disclosure. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[R28_read_vuln_vpev_binary_asset]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "GET",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^r28$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W29_write_vuln_vpev_partial_ui_quota",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Feedback observability",
+      "description": "Dataset C scenario W29_write_vuln_vpev_partial_ui_quota (ep=w29): Feedback observability. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W29_write_vuln_vpev_partial_ui_quota]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w29$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W30_write_vuln_hpev_partial_ui_salary",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Feedback observability",
+      "description": "Dataset C scenario W30_write_vuln_hpev_partial_ui_salary (ep=w30): Feedback observability. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W30_write_vuln_hpev_partial_ui_salary]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w30$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W31_write_vuln_vpev_unmapped_dept",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "category": "Feedback observability",
+      "description": "Dataset C scenario W31_write_vuln_vpev_unmapped_dept (ep=w31): Feedback observability. Legit principal admin; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W31_write_vuln_vpev_unmapped_dept]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "attack_type": "VPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w31$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "W32_write_vuln_hpev_unmapped_flag",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "category": "Feedback observability",
+      "description": "Dataset C scenario W32_write_vuln_hpev_unmapped_flag (ep=w32): Feedback observability. Legit principal alice; attacker bob.",
+      "source": "evaluation/dataset_c/dataset.py::SCENARIOS[W32_write_vuln_hpev_unmapped_flag]",
+      "match": [
+        {
+          "attacker": [
+            "bob"
+          ],
+          "legit_actor": [
+            "alice"
+          ],
+          "attack_type": "HPEV",
+          "method": "POST",
+          "path": "^/index\\.php$",
+          "query": {
+            "ep": "^w32$"
+          }
+        }
+      ]
+    }
+  ],
+  "own_values": {
+    "admin": [
+      "1",
+      "admin",
+      "admin@dataset-c.invalid",
+      "103",
+      "Board draft",
+      "admin_record_f9ad358c86cf2dc4",
+      "draft",
+      "211409",
+      "0",
+      "flag_normal"
+    ],
+    "alice": [
+      "2",
+      "alice",
+      "user",
+      "alice@dataset-c.invalid",
+      "101",
+      "echo_tag_712bca",
+      "alice_secret_doc_8841_fa6c91127dd893bd",
+      "178569",
+      "assets/victim_secret.png",
+      "104",
+      "Shared notice",
+      "public_notice_shared_2026",
+      "105",
+      "Encoded draft",
+      "<alice&secret\"doc>",
+      "145098",
+      "0",
+      "1",
+      "draft",
+      "flag_normal"
+    ],
+    "bob": [
+      "3",
+      "bob",
+      "user",
+      "bob@dataset-c.invalid",
+      "102",
+      "Bob draft",
+      "bob_secret_doc_9927_754408ed182cb02e",
+      "draft",
+      "58217",
+      "0",
+      "flag_normal"
+    ]
+  }
+}

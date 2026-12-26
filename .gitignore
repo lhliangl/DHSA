@@ -1,0 +1,70 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments & local IDE/editor files
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*
+
+# Local agent / secret / credential files (NEVER commit)
+settings.json
+.claude/
+.env
+.env.*
+*license*.txt
+*secret*
+/configs/dataset_b/targets/snipe.json
+*.local.json
+
+# Synthetic 2 x 2 PNG used by the CorpPortal benchmark
+!/evaluation/dataset_c/app/assets/victim_secret.png
+
+# Manuscript drafts, rebuttal letters, and reference PDFs (local only)
+latex/
+response_to_reviewer/
+review_comments/
+reviewer_comment/
+reviewer_comments/
+review_comment/
+/*.pdf
+
+# Third-party target web applications (download/deploy separately)
+applications/
+modern_apps/
+
+# Local runtime binaries, databases, logs, and temporary files under env/
+# Keep lightweight DHSA proxies and service templates tracked.
+env/*
+!env/proxies/
+!env/ctl.sh
+!env/my.cnf
+!env/nginx.conf
+!env/ruoyi-logback.xml
+!env/activate_dhsa.sh
+
+# Local runtime state and traces
+**/frozen_cases.json
+**/traces/
+**/db_*.sql
+*.class
+*.log
+/evaluation/dataset_c/app/cache/
+
+# Keep only the reports referenced from the README and their linked statistics.
+/evaluation/**/results/*
+/evaluation/**/live_results/*
+!/evaluation/ablation_live/results/ablation_report.md
+!/evaluation/dataset_c/live_results/dhsa_report.md
+!/evaluation/crawler_coverage/results/comparison_report.md
+!/evaluation/matching_eval/results/concurrency_report.md
+!/evaluation/matching_eval/results/concurrency.json

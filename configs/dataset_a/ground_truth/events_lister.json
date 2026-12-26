@@ -1,0 +1,51 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "A-EL-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET",
+            "POST"
+          ],
+          "path": "^/events_lister/admin/(?:list|message|update|users|copy|delete|user_delete|add|add_user|index)\\.php$"
+        }
+      ],
+      "description": "所有调用 `checkUser()` 的 `admin/*.php`：`add.php:20-21`、`update.php:20-21`、`copy.php:20-21`、`delete.php:20-21`、`message.php:20-21`、`add_user.php:20-21/98-99`、`user_delete.php:21-23`、`users.php:20-21`、`index.php:20-21`、`list.php:21-22` — 未登录者可读写/删除事件与管理员账号（除 `user_delete.php` 对 id=1/自身/demo 的保护外）",
+      "source": "`common.php:71-75` 无 `exit()`；各页面在 `checkUser()` 之后继续执行。写操作：`add.php:109-136` INSERT event、`update.php:85-87` UPDATE event、`copy.php:142-169` INSERT event、`delete.php:81-82` DELETE event、`message.php:97-98` UPDATE no_events、`add_user.php:126-127` INSERT admin、`user_delete.php:102-103` DELETE admin"
+    },
+    {
+      "id": "A-EL-2",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/events_lister/admin/user_add\\.php"
+        }
+      ],
+      "description": "`POST /events_lister/admin/user_add.php` — 未登录者可新增管理员账号并登录后台",
+      "source": "`admin/user_add.php:1-131` 完全没有 `require('common.php')`/`checkUser()`；POST 分支在 103-104 行检查用户名是否已存在，117/120 行直接执行 `INSERT INTO admin VALUES ('','$uname','$pword')`"
+    }
+  ],
+  "own_values": {}
+}

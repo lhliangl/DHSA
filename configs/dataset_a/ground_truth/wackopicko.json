@@ -1,0 +1,71 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "A-WKP-1",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "match": [
+        {
+          "attack_type": "HPEV",
+          "attacker": [
+            "alice",
+            "bob"
+          ],
+          "legit_actor": [
+            "alice",
+            "bob"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/users/view\\.php"
+        }
+      ],
+      "description": "`GET /users/view.php?userid=<target>` — 任意登录用户可读取其他用户的资料和图片列表",
+      "source": "`users/view.php:10-30` 在 `$usercheck=True` 时只 `require_login()`，随后直接按 `$_GET['userid']` 调用 `Users::get_user()` 与 `Pictures::get_all_pictures_by_user()`，不校验 `userid == $_SESSION['userid']`"
+    },
+    {
+      "id": "A-WKP-2",
+      "label": "VULN",
+      "attack_type": "MIXED",
+      "match": [
+        {
+          "attack_type": [
+            "HPEV",
+            "VPEV"
+          ],
+          "attacker": [
+            "guest",
+            "alice",
+            "bob"
+          ],
+          "legit_actor": [
+            "alice",
+            "bob"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/users/sample\\.php"
+        }
+      ],
+      "description": "`GET /users/sample.php?userid=<target>` — 未登录者可读取任意用户资料和图片列表",
+      "source": "`users/sample.php:1-5` 硬编码 `$usercheck = False; include(\"view.php\");`；`view.php:14-17` 只在 `$usercheck` 为真时 `require_login()`，因此 sample.php 绕过登录检查后仍按任意 `userid` 输出资料和图片"
+    }
+  ],
+  "own_values": {
+    "alice": [
+      "Alice",
+      "Dsha",
+      "dsha_alice",
+      "Alice Dsha"
+    ],
+    "bob": [
+      "Bob",
+      "Dsha",
+      "dsha_bob",
+      "Bob Dsha"
+    ]
+  }
+}

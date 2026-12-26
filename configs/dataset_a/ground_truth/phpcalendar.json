@@ -1,0 +1,249 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "A-PC-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/php\\-calendar/index\\.php",
+          "params": {
+            "action": "event_form"
+          }
+        }
+      ],
+      "description": "`GET ?action=event_form&eid=<eid>` — 未登录者可读取任意私有事件的标题、描述与时间",
+      "source": "`event_form.php:24-31,131-161` 的 `display_form()` 无 `is_user()/can_read()/can_modify()` 检查，直接按任意 `eid` 查库输出事件 `subject`、`description` 和日期"
+    },
+    {
+      "id": "A-PC-10",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/php\\-calendar/index\\.php",
+          "params": {
+            "action": "category_form"
+          }
+        }
+      ],
+      "description": "`GET ?action=category_form&catid=<catid>`（可选 `&cid=`） — 任意用户可读取任意私有分类配置与分组列表",
+      "source": "`category_form.php:24-67` 全文无 `can_admin()` 检查，直接查库回显分类名称、颜色及 `cid` 下分组列表"
+    },
+    {
+      "id": "A-PC-11",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/php\\-calendar/index\\.php",
+          "params": {
+            "action": "group_form"
+          }
+        }
+      ],
+      "description": "`GET ?action=group_form&gid=<gid>` — 任意用户可读取任意私有分组名称",
+      "source": "`group_form.php:24-44` 全文无 `can_admin()` 检查，直接调用 `get_group($vars['gid'])` 回显分组名称"
+    },
+    {
+      "id": "A-PC-2",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/php\\-calendar/index\\.php",
+          "params": {
+            "action": "occur_form"
+          }
+        }
+      ],
+      "description": "`GET ?action=occur_form&oid=<oid>` — 未登录者可读取任意私有日程的起止时间",
+      "source": "`occur_form.php:34-90` 的 `display_form()` 无 `is_user()/can_read()/can_modify()` 检查，直接按任意 `oid` 查库输出日程日期与时间"
+    },
+    {
+      "id": "A-PC-5",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/php\\-calendar/index\\.php",
+          "params": {
+            "action": "event_delete"
+          }
+        }
+      ],
+      "description": "`GET ?action=event_delete&eid=<eid>`（无 `confirm`） — 任意用户可读取任意私有事件标题",
+      "source": "`event_delete.php:40-54` 确认页分支位于第 62 行 `can_modify()` 之前，直接调用 `get_event_by_eid($eid)` 并输出私有事件 `subject`"
+    },
+    {
+      "id": "A-PC-6",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/php\\-calendar/index\\.php",
+          "params": {
+            "action": "occurrence_delete"
+          }
+        }
+      ],
+      "description": "`GET ?action=occurrence_delete&oid=<oid>`（无 `confirm`） — 任意用户可读取任意私有事件标题与日期",
+      "source": "`occurrence_delete.php:40-56` 确认页分支位于第 64 行 `can_modify()` 之前，直接调用 `get_occurrence_by_oid($oid)` 并输出私有事件 `subject` 与日期"
+    },
+    {
+      "id": "A-PC-7",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/php\\-calendar/index\\.php",
+          "params": {
+            "action": "calendar_delete"
+          }
+        }
+      ],
+      "description": "`GET ?action=calendar_delete&cid=<cid>`（无 `confirm`） — 任意用户可读取任意私有日历名称",
+      "source": "`calendar_delete.php:39-53` 确认页分支位于第 57 行 `can_admin()` 之前，直接调用 `get_calendar($id)` 并输出私有日历 `title`"
+    },
+    {
+      "id": "A-PC-8",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/php\\-calendar/index\\.php",
+          "params": {
+            "action": "category_delete"
+          }
+        }
+      ],
+      "description": "`GET ?action=category_delete&catid=<catid>`（无 `confirm`） — 任意用户可读取任意私有分类名称",
+      "source": "`category_delete.php:39-57` 确认页分支位于第 60-62 行 `can_admin()` 之前，直接调用 `get_category($id)` 并输出私有分类 `name`"
+    },
+    {
+      "id": "A-PC-9",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/php\\-calendar/index\\.php",
+          "params": {
+            "action": "group_delete"
+          }
+        }
+      ],
+      "description": "`GET ?action=group_delete&gid=<gid>`（无 `confirm`） — 任意用户可读取任意私有分组名称",
+      "source": "`group_delete.php:39-57` 确认页分支位于第 60-62 行 `can_admin()` 之前，直接调用 `get_group($id)` 并输出私有分组 `name`"
+    }
+  ],
+  "own_values": {
+    "alice": [
+      "alice",
+      "Alice"
+    ]
+  }
+}

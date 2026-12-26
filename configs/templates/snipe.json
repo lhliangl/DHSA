@@ -1,0 +1,107 @@
+{
+  "name": "Live DHSA — Dataset B — Snipe-IT 8.0.0",
+  "mode": "live",
+  "output_dir": "/home/lhl/dhsa/evaluation/dataset_b/live_results/snipe",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "target": {
+    "base_url": "http://127.0.0.1:8082",
+    "http_proxy": "http://127.0.0.1:8888",
+    "http_log": "/home/lhl/dhsa/env/logs/http_proxy.jsonl",
+    "mysql_log": "/home/lhl/dhsa/env/logs/mysql_proxy.jsonl",
+    "timeout_s": 20,
+    "idle_ms": 150,
+    "log_timeout_s": 5
+  },
+  "actors": [
+    {
+      "name": "admin",
+      "role": "admin",
+      "level": 2,
+      "login": {
+        "page": "/login",
+        "csrf": {
+          "regex": "name=\"_token\" value=\"([^\"]+)\"",
+          "field": "_token"
+        },
+        "url": "/login",
+        "method": "POST",
+        "form": {
+          "username": "admin",
+          "password": "AdminPass123!"
+        },
+        "success": {
+          "url_not_contains": "/login"
+        }
+      },
+      "headers": {
+        "Authorization": "Bearer <SNIPE_TEST_TOKEN_1>"
+      },
+      "home": "/"
+    },
+    {
+      "name": "lowuser",
+      "role": "user",
+      "level": 1,
+      "login": {
+        "page": "/login",
+        "csrf": {
+          "regex": "name=\"_token\" value=\"([^\"]+)\"",
+          "field": "_token"
+        },
+        "url": "/login",
+        "method": "POST",
+        "form": {
+          "username": "lowuser",
+          "password": "LowPass123!"
+        },
+        "success": {
+          "url_not_contains": "/login"
+        }
+      },
+      "headers": {
+        "Authorization": "Bearer <SNIPE_TEST_TOKEN_2>"
+      },
+      "home": "/"
+    }
+  ],
+  "peer_pairs": [],
+  "attack": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "max_cases": 300,
+    "skip_paths": [
+      "login",
+      "logout"
+    ],
+    "csrf": [
+      {
+        "page": "/account/view-assets",
+        "regex": "name=\"csrf-token\" content=\"([^\"]+)\"",
+        "field": "_token"
+      }
+    ]
+  },
+  "extra_boilerplate_tables": [
+    "settings",
+    "migrations",
+    "password_resets",
+    "login_attempts",
+    "oauth_access_tokens",
+    "oauth_refresh_tokens",
+    "oauth_clients",
+    "oauth_personal_access_clients",
+    "action_logs",
+    "throttle"
+  ],
+  "database": "snipeit",
+  "crawl": {
+    "admin_max_forms": 200
+  }
+}

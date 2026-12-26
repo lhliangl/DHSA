@@ -1,0 +1,204 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "A-JB-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/blog/admin/addnews\\.jsp"
+        }
+      ],
+      "description": "`GET /blog/admin/addnews.jsp` — 任意访问者可读取作者列表并访问后台发帖页",
+      "source": "`admin/addnews.jsp` 无认证检查，直接执行 `SELECT DISTINCT author FROM user` 并输出作者列表与发帖表单"
+    },
+    {
+      "id": "A-JB-2",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/blog/admin/addnews2\\.jsp"
+        }
+      ],
+      "description": "`POST /blog/admin/addnews2.jsp` — 任意访问者新增新闻",
+      "source": "`admin/addnews2.jsp` 无 session/角色检查，直接用请求参数拼接 `INSERT INTO news (headline,body,date,author) VALUES (...)`"
+    },
+    {
+      "id": "A-JB-3",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/blog/admin/adduser2\\.jsp"
+        }
+      ],
+      "description": "`POST /blog/admin/adduser2.jsp` — 任意访问者新增作者/用户记录",
+      "source": "`admin/adduser2.jsp` 无认证，直接 `INSERT INTO user (name,author) VALUES (...)`"
+    },
+    {
+      "id": "A-JB-4",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/blog/admin/editnews\\.jsp"
+        }
+      ],
+      "description": "`GET /blog/admin/editnews.jsp` — 任意访问者可读取全部新闻并访问后台编辑页",
+      "source": "`admin/editnews.jsp` 无认证检查，直接执行 `SELECT * FROM news` 并输出全部新闻内容与编辑表单"
+    },
+    {
+      "id": "A-JB-5",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/blog/admin/editnews2\\.jsp"
+        }
+      ],
+      "description": "`GET/POST /blog/admin/editnews2.jsp` — 任意访问者修改新闻内容（全表）",
+      "source": "`admin/editnews2.jsp` 无认证，直接执行 `UPDATE news set body = '<body>'`（甚至没有 WHERE，会更新整张 news 表）"
+    },
+    {
+      "id": "A-JB-6",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/blog/admin/delnews\\.jsp"
+        }
+      ],
+      "description": "`GET /blog/admin/delnews.jsp` — 任意访问者可读取全部新闻标题与作者并访问后台删除页",
+      "source": "`admin/delnews.jsp` 无认证检查，直接 `SELECT headline, author, date FROM news` 并输出删除表单"
+    },
+    {
+      "id": "A-JB-7",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/blog/admin/delnews2\\.jsp"
+        }
+      ],
+      "description": "`POST /blog/admin/delnews2.jsp` — 任意访问者可删除任意新闻",
+      "source": "`admin/delnews2.jsp` 无认证检查，直接执行 `DELETE FROM news WHERE headline = ?`"
+    },
+    {
+      "id": "A-JB-8",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/blog/admin/deluser\\.jsp"
+        }
+      ],
+      "description": "`GET /blog/admin/deluser.jsp` — 任意访问者可读取作者/用户列表并访问后台删除页",
+      "source": "`admin/deluser.jsp` 无认证检查，直接 `SELECT name, author FROM user` 并输出删除用户表单"
+    },
+    {
+      "id": "A-JB-9",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/blog/admin/deluser2\\.jsp"
+        }
+      ],
+      "description": "`POST /blog/admin/deluser2.jsp` — 任意访问者可删除任意作者/用户",
+      "source": "`admin/deluser2.jsp` 无认证检查，直接执行 `DELETE FROM user WHERE author = ?`"
+    }
+  ],
+  "own_values": {}
+}

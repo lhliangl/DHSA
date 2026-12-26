@@ -1,0 +1,60 @@
+{
+  "name": "Live DHSA — Dataset A — PHPoll",
+  "mode": "live",
+  "output_dir": "/home/lhl/dhsa/evaluation/dataset_a/live_results/phpoll",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "target": {
+    "base_url": "http://127.0.0.1:8081",
+    "http_proxy": "http://127.0.0.1:8888",
+    "http_log": "/home/lhl/dhsa/env/logs/http_proxy.jsonl",
+    "mysql_log": "/home/lhl/dhsa/env/logs/mysql_proxy.jsonl",
+    "timeout_s": 20,
+    "idle_ms": 150,
+    "log_timeout_s": 5
+  },
+  "actors": [
+    {
+      "name": "admin",
+      "role": "admin",
+      "level": 2,
+      "home": "/phpoll/polls/test/admin/index.php",
+      "login": {
+        "page": "/phpoll/polls/test/admin/index.php",
+        "url": "/phpoll/polls/test/admin/elabora_cookie.php",
+        "method": "POST",
+        "form": {
+          "log": "admin",
+          "pw": "admin"
+        },
+        "success": {
+          "body_contains": "window.location"
+        }
+      }
+    },
+    {
+      "name": "guest",
+      "role": "guest",
+      "level": 1,
+      "home": "/phpoll/polls/test/phpoll.php"
+    }
+  ],
+  "peer_pairs": [],
+  "attack": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "max_cases": 100,
+    "skip_paths": [
+      "login",
+      "logout"
+    ]
+  },
+  "extra_boilerplate_tables": [],
+  "database": "phpoll"
+}

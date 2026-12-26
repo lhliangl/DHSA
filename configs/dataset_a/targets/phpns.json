@@ -1,0 +1,118 @@
+{
+  "name": "Live DHSA — Dataset A — Phpns",
+  "mode": "live",
+  "output_dir": "/home/lhl/dhsa/evaluation/dataset_a/live_results/phpns",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "target": {
+    "base_url": "http://127.0.0.1:8081",
+    "http_proxy": "http://127.0.0.1:8888",
+    "http_log": "/home/lhl/dhsa/env/logs/http_proxy.jsonl",
+    "mysql_log": "/home/lhl/dhsa/env/logs/mysql_proxy.jsonl",
+    "timeout_s": 20,
+    "idle_ms": 150,
+    "log_timeout_s": 5
+  },
+  "actors": [
+    {
+      "name": "admin",
+      "role": "admin",
+      "level": 2,
+      "login": {
+        "url": "/phpns/login.php?do=p",
+        "method": "POST",
+        "form": {
+          "username": "admin",
+          "password": "AdminPass123!",
+          "remember": ""
+        },
+        "success": {
+          "url_not_contains": "/phpns/login.php"
+        }
+      },
+      "home": "/phpns/index.php"
+    },
+    {
+      "name": "alice",
+      "role": "user",
+      "level": 1,
+      "login": {
+        "url": "/phpns/login.php?do=p",
+        "method": "POST",
+        "form": {
+          "username": "alice",
+          "password": "AlicePass123!",
+          "remember": ""
+        },
+        "success": {
+          "url_not_contains": "/phpns/login.php"
+        }
+      },
+      "home": "/phpns/index.php"
+    },
+    {
+      "name": "editor1",
+      "role": "editor",
+      "level": 1,
+      "login": {
+        "url": "/phpns/login.php?do=p",
+        "method": "POST",
+        "form": {
+          "username": "editor1",
+          "password": "Editor1Pass123!",
+          "remember": ""
+        },
+        "success": {
+          "url_not_contains": "/phpns/login.php"
+        }
+      },
+      "home": "/phpns/index.php"
+    },
+    {
+      "name": "editor2",
+      "role": "editor",
+      "level": 1,
+      "login": {
+        "url": "/phpns/login.php?do=p",
+        "method": "POST",
+        "form": {
+          "username": "editor2",
+          "password": "Editor2Pass123!",
+          "remember": ""
+        },
+        "success": {
+          "url_not_contains": "/phpns/login.php"
+        }
+      },
+      "home": "/phpns/index.php"
+    },
+    {
+      "name": "guest",
+      "role": "guest",
+      "level": 0,
+      "home": "/phpns/index.php"
+    }
+  ],
+  "peer_pairs": [
+    [
+      "editor1",
+      "editor2"
+    ]
+  ],
+  "attack": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "max_cases": 400,
+    "skip_paths": [
+      "login.php",
+      "logout"
+    ]
+  },
+  "database": "phpns"
+}

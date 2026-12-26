@@ -1,0 +1,43 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "B-KB-1",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "description": "`GET /?controller=TaskDuplicationController&action=move&task_id=1&project_id=1&dst_project_id=3`（`action=copy` 同）",
+      "source": "`app/Controller/TaskDuplicationController.php:107-140` 的 `chooseDestination()` 无权限校验地取 `dst_project_id`（115 行），并查询该项目的 swimlanes/columns/categories/assignable users（117-120 行）；`app/Middleware/ProjectAuthorizationMiddleware.php:21-35` 只校验请求参数 `project_id`（这里是源项目 1，属于 alice 合法项目），不校验 `dst_project_id`",
+      "match": [
+        {
+          "attacker": [
+            "alice",
+            "bob"
+          ],
+          "method": "GET",
+          "path": "^/$",
+          "query": {
+            "controller": "TaskDuplicationController",
+            "action": "(?:move|copy)",
+            "dst_project_id": "\\d+"
+          }
+        }
+      ]
+    }
+  ],
+  "own_values": {
+    "admin": [
+      "Admin",
+      "admin"
+    ],
+    "alice": [
+      "Alice Chen",
+      "alice",
+      "alice@kanboard.local"
+    ],
+    "bob": [
+      "Bob Miller",
+      "bob",
+      "bob@kanboard.local"
+    ]
+  }
+}

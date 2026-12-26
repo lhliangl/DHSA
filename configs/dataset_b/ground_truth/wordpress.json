@@ -1,0 +1,29 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "A-WP-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`POST wp-admin/edit.php`，`action=edit` + `bulk_edit`（表单提交按钮值为 `Update`，源码只判 `isset($_REQUEST['bulk_edit'])`） + `_status=publish` — 低权限用户可把文章状态改为 `publish`",
+      "source": "`wp-admin/edit.php:124` 调用 `bulk_edit_posts($_REQUEST)`；`wp-admin/includes/post.php:274-396` 的 `bulk_edit_posts()` 只检查 `edit_posts`（285 行）和逐帖 `edit_post`（359 行），随后直接把请求中的 `_status` 赋给 `post_status`（292-298 行），并在 396 行直接调用 `wp_update_post()`，绕过了正常编辑路径 `_wp_translate_postdata()` 中 97-99 行的 `publish_posts` 校验",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "method": "POST",
+          "path": "^/WordPress/wp-admin/edit\\.php$",
+          "form": {
+            "bulk_edit": ".+",
+            "_status": "publish|future|private"
+          }
+        }
+      ]
+    }
+  ],
+  "own_values": {
+    "alice": [
+      "alice_wp",
+      "Alice Contributor"
+    ]
+  }
+}

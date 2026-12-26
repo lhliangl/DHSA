@@ -1,0 +1,137 @@
+{
+  "name": "Live DHSA — Dataset C — CorpPortal",
+  "mode": "live",
+  "output_dir": "/home/lhl/dhsa/evaluation/dataset_c/live_results",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "special_para": [
+    "action",
+    "do",
+    "mode",
+    "controller",
+    "ep"
+  ],
+  "crawl": {
+    "enabled": true,
+    "forms": true,
+    "depth": 5,
+    "max_pages": 120,
+    "max_forms": 60,
+    "admin_max_pages": 120,
+    "admin_max_forms": 60
+  },
+  "target": {
+    "base_url": "http://127.0.0.1:8084",
+    "http_proxy": "http://127.0.0.1:8888",
+    "http_log": "/home/lhl/dhsa/env/logs/http_proxy.jsonl",
+    "mysql_log": "/home/lhl/dhsa/env/logs/mysql_proxy.jsonl",
+    "timeout_s": 20,
+    "idle_ms": 150,
+    "log_timeout_s": 5,
+    "headers": {
+      "X-DHSA-Dataset": "C"
+    }
+  },
+  "actors": [
+    {
+      "name": "admin",
+      "role": "admin",
+      "level": 2,
+      "home": "/ui.php",
+      "login": {
+        "page": "/ui.php",
+        "url": "/index.php?ep=login",
+        "method": "POST",
+        "form": {
+          "username": "admin",
+          "password": "dataset-c-admin"
+        },
+        "success": {
+          "body_contains": "\"username\":\"admin\""
+        }
+      }
+    },
+    {
+      "name": "alice",
+      "role": "user",
+      "level": 1,
+      "home": "/ui.php",
+      "login": {
+        "page": "/ui.php",
+        "url": "/index.php?ep=login",
+        "method": "POST",
+        "form": {
+          "username": "alice",
+          "password": "dataset-c-alice"
+        },
+        "success": {
+          "body_contains": "\"username\":\"alice\""
+        }
+      }
+    },
+    {
+      "name": "bob",
+      "role": "user",
+      "level": 1,
+      "home": "/ui.php",
+      "login": {
+        "page": "/ui.php",
+        "url": "/index.php?ep=login",
+        "method": "POST",
+        "form": {
+          "username": "bob",
+          "password": "dataset-c-bob"
+        },
+        "success": {
+          "body_contains": "\"username\":\"bob\""
+        }
+      }
+    }
+  ],
+  "peer_pairs": [
+    [
+      "alice",
+      "bob"
+    ]
+  ],
+  "attack": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "max_cases": 600,
+    "skip_paths": [
+      "login",
+      "logout"
+    ]
+  },
+  "database": "dhsa_oracle_bench",
+  "public_values": [
+    "1",
+    "104",
+    "2",
+    "Department overview",
+    "Notice",
+    "Shared notice",
+    "The office publishes quarterly updates.",
+    "draft",
+    "public_notice_shared_2026"
+  ],
+  "table_engines": {
+    "users": "InnoDB",
+    "records": "InnoDB",
+    "admin_reports": "InnoDB",
+    "legacy_settings": "MyISAM",
+    "audit_logs": "InnoDB",
+    "password_reset_tokens": "InnoDB",
+    "departments": "InnoDB",
+    "quota_items": "InnoDB"
+  },
+  "extra_boilerplate_tables": [
+    "audit_logs"
+  ]
+}

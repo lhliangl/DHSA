@@ -1,0 +1,58 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "A-SC-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/scarf/generaloptions\\.php"
+        }
+      ],
+      "description": "`GET/POST /scarf/generaloptions.php` — 未登录者可修改会议配置、提升任意用户为 admin、删除用户",
+      "source": "`generaloptions.php:1-42` 仅 `include header.php`，全文无 `require_admin()`/`require_loggedin()`：POST `submit` 更新 `options`（含文件上传覆盖）、POST `usersubmit` 可按 user id 更新 `users` 表（含 `privilege` 字段）、GET `delete_email` 删除用户"
+    },
+    {
+      "id": "A-SC-2",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest",
+            "alice"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/scarf/comments\\.php"
+        }
+      ],
+      "description": "`GET /scarf/comments.php`（不带 `paper_id`） — 未登录者可查看未审核评论列表",
+      "source": "`comments.php:36-38` 在没有 `paper_id` 时设置 `$where=\"WHERE approved='0'\"`；`require_admin()` 只在 `isset($_GET['comment_id'])` 分支（45-46 行），无参数时直接查询并显示全部未审核评论（含作者、评论内容）"
+    }
+  ],
+  "own_values": {
+    "alice": [
+      "alice@scarf.local",
+      "Alice",
+      "Dsha"
+    ]
+  }
+}

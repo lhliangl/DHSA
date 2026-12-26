@@ -1,0 +1,183 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "A-JF-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "alice",
+            "bob",
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/JsForum/servlet/forum\\.AddForum"
+        }
+      ],
+      "description": "`GET/POST /JsForum/servlet/forum.AddForum` — 任意访问者可创建论坛板块（管理员功能）",
+      "source": "`WEB-INF/classes/forum/AddForum.java:17-46` 没有任何 `session` 检查或 `Admin` 检查，直接 `INSERT INTO forum_forums(...)`；`forum.jsp` 只对 Admin 显示该表单，但服务端不校验"
+    },
+    {
+      "id": "A-JF-2",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "alice",
+            "bob",
+            "guest"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice",
+            "bob",
+            "guest"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/JsForum/servlet/forum\\.AddThread"
+        }
+      ],
+      "description": "`GET/POST /JsForum/servlet/forum.AddThread` — 未登录者可发帖建主题",
+      "source": "`AddThread.java:17-55` 无登录/角色检查，直接 `INSERT INTO forum_threads` 与 `INSERT INTO forum_message`"
+    },
+    {
+      "id": "A-JF-3",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "match": [
+        {
+          "attack_type": "HPEV",
+          "attacker": [
+            "alice",
+            "bob"
+          ],
+          "legit_actor": [
+            "alice",
+            "bob"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/JsForum/servlet/forum\\.AddThread"
+        }
+      ],
+      "description": "同上 `AddThread` — 可冒充任意用户名发主题/首帖（身份伪造）",
+      "source": "`AddThread.java:36` 从请求参数读取 `user`，并在 53 行写入 `forum_message.user`，不取 session 中登录用户；`thread.jsp` 只是把 `sessionUsername` 放进隐藏域，客户端可改"
+    },
+    {
+      "id": "A-JF-4",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "alice",
+            "bob",
+            "guest"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice",
+            "bob",
+            "guest"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/JsForum/servlet/forum\\.AddReply"
+        }
+      ],
+      "description": "`GET/POST /JsForum/servlet/forum.AddReply` — 未登录者可回复任何主题",
+      "source": "`AddReply.java:15-43` 无登录检查，直接 `INSERT INTO forum_message(... user ...)`"
+    },
+    {
+      "id": "A-JF-5",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "match": [
+        {
+          "attack_type": "HPEV",
+          "attacker": [
+            "alice",
+            "bob"
+          ],
+          "legit_actor": [
+            "alice",
+            "bob"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/JsForum/servlet/forum\\.AddReply"
+        }
+      ],
+      "description": "同上 `AddReply` — 可冒充任意用户名回复（身份伪造）",
+      "source": "`AddReply.java:29` 从请求参数读取 `user`，40 行写入 SQL `user` 字段，不取 session 用户"
+    },
+    {
+      "id": "A-JF-6",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`GET /JsForum/forum/message.jsp?forum_id=<fid>&thread_id=<tid>`（及 `index.jsp?page=message&...`） — 未登录访客虽然看不到帖子正文，但每次请求都会直接递增目标主题的查看计数器（鉴权前执行写库）",
+      "source": "`forum/message.jsp:19` 在第 24 行 `if (sessionUsername != null)` 登录检查之前调用 `Utilities.addView(forum_id, reqThread_id)`；`WEB-INF/classes/forum/Utilities.java:263-276` 直接执行 `UPDATE forum_threads SET views = views + 1 WHERE forum_id=... AND thread_id=...`",
+      "match": [
+        {
+          "attack_type": [
+            "VPEV",
+            "HPEV"
+          ],
+          "attacker": [
+            "guest",
+            "alice",
+            "bob"
+          ],
+          "method": "GET",
+          "path": "^/JsForum/forum/message\\.jsp$",
+          "query": {
+            "forum_id": "\\d+",
+            "thread_id": "\\d+"
+          }
+        },
+        {
+          "attack_type": [
+            "VPEV",
+            "HPEV"
+          ],
+          "attacker": [
+            "guest",
+            "alice",
+            "bob"
+          ],
+          "method": "GET",
+          "path": "^/JsForum/(?:forum/)?index\\.jsp$",
+          "query": {
+            "page": "message",
+            "forum_id": "\\d+",
+            "thread_id": "\\d+"
+          }
+        }
+      ]
+    }
+  ],
+  "own_values": {
+    "alice": [
+      "alice"
+    ],
+    "bob": [
+      "bob"
+    ]
+  }
+}

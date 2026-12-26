@@ -1,0 +1,86 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "A-PP-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "^/phpoll/polls/test/admin/(?:modifica_band|modifica_votanti|modifica_configurazione)\\.php$"
+        }
+      ],
+      "description": "`POST /phpoll/polls/test/admin/modifica_band.php`、`modifica_votanti.php`、`modifica_configurazione.php`（以及 `phpoll_files/admin/` 同名文件） — 未登录者可增删改候选人、删除投票记录、清空并重写 poll 配置（含管理员登录/密码）",
+      "source": "`modifica_band.php:45-155`、`modifica_votanti.php:42-97`、`modifica_configurazione.php:41-153` 均直接 `include config/config.php` 后连接 MySQL 并执行 INSERT/UPDATE/DELETE/TRUNCATE，全程无任何 cookie/session/登录校验"
+    },
+    {
+      "id": "A-PP-2",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET",
+            "POST"
+          ],
+          "path": "^/phpoll/polls/test/admin/(?:band_editor|config_editor|votanti|elabora_cookie)\\.php$"
+        }
+      ],
+      "description": "`band_editor.php`、`votanti.php`、`config_editor.php` — 默认配置下所有管理页面/表单对匿名用户开放",
+      "source": "三个页面的 cookie 验证逻辑为 `if ($log!=\"admin\"&&$pw!=\"admin\") { 验证 cookie } else { $test_log = true; }`（`band_editor.php:145-166`、`votanti.php:143-163`、`config_editor.php:146-166`）：只要数据库中的 login 或 password 等于 `\"admin\"` 就直接放行。`crea_db.php:120-121` 的默认插入值正是 `('admin','admin')`"
+    },
+    {
+      "id": "A-PP-3",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "^/phpoll/polls/test/admin/(?:index|risultati_config)\\.php$"
+        },
+        {
+          "attack_type": "VPEV",
+          "attacker": [
+            "guest"
+          ],
+          "legit_actor": [
+            "admin"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "^/phpoll/polls/test/admin/$"
+        }
+      ],
+      "description": "`admin/index.php`、`admin/risultati_config.php` — 泄露管理入口与投票结果只读数据",
+      "source": "两个文件没有任何 cookie/登录判断，直接输出管理菜单/投票结果配置"
+    }
+  ],
+  "own_values": {}
+}

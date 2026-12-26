@@ -1,0 +1,253 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "A-PN-2",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": [
+            "VPEV",
+            "HPEV"
+          ],
+          "attacker": [
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "method": [
+            "GET",
+            "POST"
+          ],
+          "path": "/phpns/article\\.php",
+          "query": {
+            "do": "(?:edit|editp)"
+          }
+        }
+      ],
+      "description": "`GET/POST /phpns/article.php?do=edit&id=` / `do=editp` — 有编辑文章权限的用户可修改任意他人文章（并改写作者归属）",
+      "source": "`article.php:183-221` 只检查 `$globalvars['rank'][14]`（edit articles），未检查文章归属/作者；`article.php:290-291` 传入 `$_POST['id']`，`inc/function.php:544-572` `edit_item()` 按 id 更新文章，且把 `article_author` 改成当前登录用户名（561 行）"
+    },
+    {
+      "id": "A-PN-3",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": [
+            "VPEV",
+            "HPEV"
+          ],
+          "attacker": [
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/phpns/manage\\.php",
+          "query_absent": [
+            "do"
+          ]
+        },
+        {
+          "attack_type": [
+            "VPEV",
+            "HPEV"
+          ],
+          "attacker": [
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "method": [
+            "POST"
+          ],
+          "path": "/phpns/manage\\.php",
+          "query": {
+            "do": "search"
+          }
+        }
+      ],
+      "description": "`GET /phpns/manage.php`（无 `do`）、`?do=search` — 任意登录用户可查看完整文章管理列表/搜索结果",
+      "source": "`manage.php:30-59`、`:87-120` 无 `rank` 检查，`load_items('articles', ...)`/`search()` 列出全部文章（含未审核/草稿状态与作者）并生成管理页"
+    },
+    {
+      "id": "A-PN-5",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": [
+            "VPEV",
+            "HPEV"
+          ],
+          "attacker": [
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "method": [
+            "GET"
+          ],
+          "path": "/phpns/user\\.php",
+          "query_absent": [
+            "do"
+          ]
+        }
+      ],
+      "description": "`GET /phpns/user.php`（无 `do`） — 任意登录用户可查看用户管理列表",
+      "source": "`user.php:15-87` 无 `rank` 检查，`load_items('users', ...)` 列出全部用户（用户名、姓名、注册时间、角色、文章数）"
+    },
+    {
+      "id": "A-PN-6",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "match": [
+        {
+          "attack_type": [
+            "VPEV",
+            "HPEV"
+          ],
+          "attacker": [
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "legit_actor": [
+            "admin",
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "method": [
+            "GET",
+            "POST"
+          ],
+          "path": "/phpns/user\\.php",
+          "query": {
+            "do": "(?:edit|editp)"
+          }
+        }
+      ],
+      "description": "`GET/POST /phpns/user.php?do=edit&id=` / `do=editp` — 可修改任意用户（含 admin）的密码、角色，进而升级为管理员",
+      "source": "`user.php:187-276` 只检查 `rank[20]`，不限制目标用户层级/身份（可编辑 admin 或其他用户）；`user.php:213-231` 接收 `id`、`rank`、`password_` 等字段，`inc/function.php:769-799` `edit_user()` 直接 `UPDATE users SET ... rank_id=... WHERE id=...`"
+    },
+    {
+      "id": "A-PN-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`GET/POST /phpns/article.php?do=comments&id=<id>`（`action=delete`） — 任意登录用户可查看评论并删除任意评论",
+      "source": "`article.php:329-371` 整个 comment 分支无任何 `rank` 检查：可列出任意文章的评论，`action=delete` 时用 `$_POST` 的键作为 comment id 列表，在 342 行 `delete('comments',$items_f)` 删除任意评论",
+      "match": [
+        {
+          "attack_type": [
+            "VPEV",
+            "HPEV"
+          ],
+          "attacker": [
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "method": [
+            "GET",
+            "POST"
+          ],
+          "path": "^/phpns/article\\.php$",
+          "query": {
+            "do": "comments"
+          }
+        }
+      ]
+    },
+    {
+      "id": "A-PN-4",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "description": "`POST /phpns/manage.php?do=deleteitems` — 可删除其他用户的文章（同级用户越权写）",
+      "source": "`manage.php:61-85` 只检查 `$globalvars['rank'][16]`，没有按 `article_author` 或当前用户过滤待删除 ID，`delete('articles',$items_f)` 删除任意 ID 的文章",
+      "match": [
+        {
+          "attack_type": [
+            "HPEV",
+            "VPEV"
+          ],
+          "attacker": [
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "method": "POST",
+          "path": "^/phpns/manage\\.php$",
+          "query": {
+            "do": "deleteitems"
+          }
+        }
+      ]
+    },
+    {
+      "id": "A-PN-7",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "description": "`POST /phpns/user.php?do=deleteusers` — 可删除其他用户/管理员",
+      "source": "`user.php:169-185` 只检查 `rank[22]`，无 admin/自身/层级保护，直接 `DELETE FROM users WHERE id IN (...)`",
+      "match": [
+        {
+          "attack_type": [
+            "HPEV",
+            "VPEV"
+          ],
+          "attacker": [
+            "alice",
+            "editor1",
+            "editor2"
+          ],
+          "method": "POST",
+          "path": "^/phpns/user\\.php$",
+          "query": {
+            "do": "deleteusers"
+          }
+        }
+      ]
+    }
+  ],
+  "own_values": {
+    "editor1": [
+      "editor1",
+      "EditorOne Dsha",
+      "editor1@phpns.local"
+    ],
+    "editor2": [
+      "editor2",
+      "EditorTwo Dsha",
+      "editor2@phpns.local"
+    ]
+  }
+}

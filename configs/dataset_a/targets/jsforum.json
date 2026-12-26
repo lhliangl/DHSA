@@ -1,0 +1,101 @@
+{
+  "name": "Live DHSA — Dataset A — JsForum 0.1",
+  "mode": "live",
+  "output_dir": "/home/lhl/dhsa/evaluation/dataset_a/live_results/jsforum",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "target": {
+    "base_url": "http://127.0.0.1:8080",
+    "http_proxy": "http://127.0.0.1:8888",
+    "http_log": "/home/lhl/dhsa/env/logs/http_proxy.jsonl",
+    "mysql_log": "/home/lhl/dhsa/env/logs/mysql_proxy.jsonl",
+    "timeout_s": 20,
+    "idle_ms": 150,
+    "log_timeout_s": 5
+  },
+  "actors": [
+    {
+      "name": "admin",
+      "role": "admin",
+      "level": 2,
+      "home": "/JsForum/forum/index.jsp",
+      "login": {
+        "page": "/JsForum/forum/index.jsp",
+        "url": "/JsForum/servlet/forum.Login",
+        "method": "POST",
+        "form": {
+          "username": "admin",
+          "password": "AdminPass123!"
+        },
+        "success": {
+          "body_contains": "Logged in as"
+        }
+      }
+    },
+    {
+      "name": "alice",
+      "role": "member",
+      "level": 1,
+      "home": "/JsForum/forum/index.jsp",
+      "login": {
+        "page": "/JsForum/forum/index.jsp",
+        "url": "/JsForum/servlet/forum.Login",
+        "method": "POST",
+        "form": {
+          "username": "alice",
+          "password": "AlicePass123!"
+        },
+        "success": {
+          "body_contains": "Logged in as"
+        }
+      }
+    },
+    {
+      "name": "bob",
+      "role": "member",
+      "level": 1,
+      "home": "/JsForum/forum/index.jsp",
+      "login": {
+        "page": "/JsForum/forum/index.jsp",
+        "url": "/JsForum/servlet/forum.Login",
+        "method": "POST",
+        "form": {
+          "username": "bob",
+          "password": "BobPass123!"
+        },
+        "success": {
+          "body_contains": "Logged in as"
+        }
+      }
+    },
+    {
+      "name": "guest",
+      "role": "guest",
+      "level": 0,
+      "home": "/JsForum/forum/index.jsp"
+    }
+  ],
+  "peer_pairs": [
+    [
+      "alice",
+      "bob"
+    ]
+  ],
+  "attack": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "max_cases": 100,
+    "skip_paths": [
+      "login",
+      "logout"
+    ]
+  },
+  "extra_boilerplate_tables": [],
+  "database": "forum"
+}

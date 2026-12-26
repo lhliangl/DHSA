@@ -1,0 +1,87 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "B-FS-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`GET/POST /users/profile/1`、`/users/notifications/1`、`GET /users/password/1`（所有走 `authorize('update',$user)` 的入口）",
+      "source": "`app/Policies/UserPolicy.php:53-61`：`update()` 中 `$user->canManageMailbox($model->id)` 把 **User id** 当作 **Mailbox id** 传入；`app/User.php:349-360` 的 `canManageMailbox($mailbox_id)` 查询 `mailbox_user.mailbox_id = $mailbox_id` 且 access 非空。mgr 管理 mailbox 1，而 admin 用户 id 恰为 1 → mgr 对 admin 用户获得 update 权限。`profileSave`（`UsersController.php:156-250`）可改邮箱等字段；`passwordSave` 另行限制只能改自己（542-548）",
+      "match": [
+        {
+          "attacker": [
+            "mgr"
+          ],
+          "method": [
+            "GET",
+            "POST"
+          ],
+          "path": "^/users/(?:profile|notifications|password)/1$"
+        }
+      ]
+    },
+    {
+      "id": "B-FS-2",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "description": "`GET/POST /customers/{id}/edit`、`GET /customers/{id}/`、`GET/POST /customers/{id}/merge`",
+      "source": "`app/Http/Controllers/CustomersController.php:26-49` (`update`/`updateSave`)、`:232-246` (`conversations`)、`:445-480` (`merge`/`mergeSave`) 只有 `auth` 中间件，没有 `authorize`/Mailbox 成员校验；`limit_user_customer_visibility` 只在 `ajaxSearch`（`:261`）等检索入口生效，直接按 id 访问绕过",
+      "match": [
+        {
+          "attacker": [
+            "alice",
+            "bob",
+            "mgr"
+          ],
+          "method": [
+            "GET",
+            "POST"
+          ],
+          "path": "^/customers/\\d+(?:/(?:edit|merge))?$"
+        }
+      ]
+    },
+    {
+      "id": "B-FS-4",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "description": "`GET /mailbox/{own_mb}/new-ticket?from_thread_id={victim_tid}`",
+      "source": "`app/Http/Controllers/ConversationsController.php:407-408` 直接执行 `Thread::find($request->from_thread_id)`，未校验该 thread 所属 conversation/mailbox 是否属于当前用户",
+      "match": [
+        {
+          "attacker": [
+            "alice",
+            "bob"
+          ],
+          "method": "GET",
+          "path": "^/mailbox/\\d+/new-ticket$",
+          "query": {
+            "from_thread_id": "\\d+"
+          }
+        }
+      ]
+    }
+  ],
+  "own_values": {
+    "admin": [
+      "Admin",
+      "Root",
+      "admin@freescout.local"
+    ],
+    "mgr": [
+      "Morgan",
+      "Manager",
+      "mgr@freescout.local"
+    ],
+    "alice": [
+      "Alice",
+      "Exec",
+      "alice@freescout.local"
+    ],
+    "bob": [
+      "Bob",
+      "Support",
+      "bob@freescout.local"
+    ]
+  }
+}

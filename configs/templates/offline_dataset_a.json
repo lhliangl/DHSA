@@ -1,0 +1,33 @@
+{
+  "name": "Dataset A — Original Benchmark Applications",
+  "output_dir": "../results/dataset_a",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "roles": {
+    "admin": {
+      "http_jsonl": "/path/to/dataset_a/admin_http.jsonl",
+      "mysql_jsonl": "/path/to/dataset_a/admin_mysql.jsonl"
+    },
+    "user": {
+      "http_jsonl": "/path/to/dataset_a/user_http.jsonl",
+      "mysql_jsonl": "/path/to/dataset_a/user_mysql.jsonl"
+    }
+  },
+  "peer_users": [
+    {
+      "name": "user1",
+      "http_jsonl": "/path/to/dataset_a/user1_http.jsonl",
+      "mysql_jsonl": "/path/to/dataset_a/user1_mysql.jsonl"
+    },
+    {
+      "name": "user2",
+      "http_jsonl": "/path/to/dataset_a/user2_http.jsonl",
+      "mysql_jsonl": "/path/to/dataset_a/user2_mysql.jsonl"
+    }
+  ],
+  "evaluation_cases": "/path/to/dataset_a/cases.jsonl"
+}

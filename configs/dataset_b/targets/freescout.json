@@ -1,0 +1,140 @@
+{
+  "name": "Live DHSA — Dataset B — FreeScout v1.8.178",
+  "mode": "live",
+  "output_dir": "/home/lhl/dhsa/evaluation/dataset_b/live_results/freescout",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "target": {
+    "base_url": "http://127.0.0.1:8086",
+    "http_proxy": "http://127.0.0.1:8888",
+    "http_log": "/home/lhl/dhsa/env/logs/http_proxy.jsonl",
+    "mysql_log": "/home/lhl/dhsa/env/logs/mysql_proxy.jsonl",
+    "timeout_s": 20,
+    "idle_ms": 150,
+    "log_timeout_s": 5
+  },
+  "actors": [
+    {
+      "name": "admin",
+      "role": "admin",
+      "level": 2,
+      "login": {
+        "page": "/login",
+        "csrf": {
+          "regex": "name=\"_token\"\\s+value=\"([^\"]+)\"",
+          "field": "_token"
+        },
+        "url": "/login",
+        "method": "POST",
+        "form": {
+          "email": "admin@freescout.local",
+          "password": "AdminPass123!"
+        },
+        "success": {
+          "url_not_contains": "/login"
+        }
+      },
+      "home": "/"
+    },
+    {
+      "name": "mgr",
+      "role": "manager",
+      "level": 1,
+      "login": {
+        "page": "/login",
+        "csrf": {
+          "regex": "name=\"_token\"\\s+value=\"([^\"]+)\"",
+          "field": "_token"
+        },
+        "url": "/login",
+        "method": "POST",
+        "form": {
+          "email": "mgr@freescout.local",
+          "password": "MgrPass123!"
+        },
+        "success": {
+          "url_not_contains": "/login"
+        }
+      },
+      "home": "/"
+    },
+    {
+      "name": "alice",
+      "role": "user",
+      "level": 1,
+      "login": {
+        "page": "/login",
+        "csrf": {
+          "regex": "name=\"_token\"\\s+value=\"([^\"]+)\"",
+          "field": "_token"
+        },
+        "url": "/login",
+        "method": "POST",
+        "form": {
+          "email": "alice@freescout.local",
+          "password": "AlicePass123!"
+        },
+        "success": {
+          "url_not_contains": "/login"
+        }
+      },
+      "home": "/"
+    },
+    {
+      "name": "bob",
+      "role": "user",
+      "level": 1,
+      "login": {
+        "page": "/login",
+        "csrf": {
+          "regex": "name=\"_token\"\\s+value=\"([^\"]+)\"",
+          "field": "_token"
+        },
+        "url": "/login",
+        "method": "POST",
+        "form": {
+          "email": "bob@freescout.local",
+          "password": "BobPass123!"
+        },
+        "success": {
+          "url_not_contains": "/login"
+        }
+      },
+      "home": "/"
+    }
+  ],
+  "peer_pairs": [
+    [
+      "alice",
+      "bob"
+    ],
+    {
+      "actors": [
+        "admin",
+        "mgr"
+      ],
+      "attack_type": "VPEV"
+    }
+  ],
+  "attack": {
+    "methods": [
+      "GET"
+    ],
+    "max_cases": 100
+  },
+  "extra_boilerplate_tables": [
+    "options",
+    "migrations",
+    "failed_jobs",
+    "jobs",
+    "ltm_translations",
+    "modules",
+    "polycast_events",
+    "password_resets"
+  ],
+  "database": "freescout_v18178"
+}

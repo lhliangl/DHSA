@@ -1,0 +1,33 @@
+{
+  "name": "Dataset B — Modern Open-Source Web Applications",
+  "output_dir": "../results/dataset_b",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "roles": {
+    "admin": {
+      "http_jsonl": "/path/to/dataset_b/admin_http.jsonl",
+      "mysql_jsonl": "/path/to/dataset_b/admin_mysql.jsonl"
+    },
+    "user": {
+      "http_jsonl": "/path/to/dataset_b/user_http.jsonl",
+      "mysql_jsonl": "/path/to/dataset_b/user_mysql.jsonl"
+    }
+  },
+  "peer_users": [
+    {
+      "name": "alice",
+      "http_jsonl": "/path/to/dataset_b/alice_http.jsonl",
+      "mysql_jsonl": "/path/to/dataset_b/alice_mysql.jsonl"
+    },
+    {
+      "name": "bob",
+      "http_jsonl": "/path/to/dataset_b/bob_http.jsonl",
+      "mysql_jsonl": "/path/to/dataset_b/bob_mysql.jsonl"
+    }
+  ],
+  "evaluation_cases": "/path/to/dataset_b/cases.jsonl"
+}

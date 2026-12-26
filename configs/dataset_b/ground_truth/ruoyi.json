@@ -1,0 +1,45 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "B-RY-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "未加 `@RequiresPermissions` 的 GET 端点，实测包括：`/system/user/authRole/103`、`/system/user/add`、`/system/role/add`、`/system/role/authDataScope/10`、`/system/role/authUser/selectUser/10`、`/system/dept/add/100`、`/system/dept/selectDeptTree/100`、`/system/menu/add/0`、`/system/menu/selectMenuTree/1`、`/system/config/add`、`/system/notice/add`、`/system/post/add`、`/system/dict/data/add/ry` 等",
+      "source": "`SysUserController.java:143-149`(add)、`:245-253`(authRole) 无权限注解；`SysRoleController.java:80-83`(add)、`:148-153`(authDataScope)、`:278-286`(authUser/selectUser)、`:207-211`(selectMenuTree)；`SysDeptController`、`SysMenuController`、`SysConfigController`、`SysNoticeController`、`SysPostController`、`SysDictDataController` 对应的 add/treeData 等 GET 同样无 `@RequiresPermissions`；写接口大多有 `@RequiresPermissions`，所以 lowuser 对 `/system/user/list` POST、`/system/user/edit/103`、`/system/user/resetPwd/103` 均为 403",
+      "match": [
+        {
+          "attacker": [
+            "lowuser",
+            "deptmgr"
+          ],
+          "method": [
+            "GET",
+            "POST"
+          ],
+          "path": "^/system/(?:user/(?:add|authRole/\\d+|check(?:LoginName|Phone|Email)Unique)|role/(?:add|authDataScope/\\d+|authUser/selectUser/\\d+|selectMenuTree)|dept/(?:add/\\d+|selectDeptTree/\\d+|treeData(?:/\\d+)?|checkDeptNameUnique)|menu/(?:add/\\d+|selectMenuTree/\\d+|icon|roleMenuTreeData|menuTreeData|checkMenuNameUnique)|config/(?:add|checkConfigKeyUnique)|notice/add|post/(?:add|checkPostNameUnique|checkPostCodeUnique)|dict/(?:add|treeData|selectDictTree/[^/]+/[^/]+|checkDictTypeUnique)|dict/data/add/[^/]+)$"
+        }
+      ]
+    },
+    {
+      "id": "B-RY-2",
+      "label": "VULN",
+      "attack_type": "HPEV",
+      "description": "`GET /system/user/resetPwd/103`；另 `GET /system/user/authRole/103` 也缺权限+数据范围校验",
+      "source": "`SysUserController.java:213-219` 的 `resetPwd(@PathVariable userId)` 只有 `@RequiresPermissions(\"system:user:resetPwd\")`，未调用 `userService.checkUserDataScope(userId)`（对比 `edit()` 158-161、`view()` 174-176 都调用了；`checkUserDataScope` 实现见 `SysUserServiceImpl.java:430-442`，通过 `selectUserList()` 的 `@DataScope` 过滤）；`authRole()` 245-253 既无权限注解也无 `checkUserDataScope`。`resetPwdSave()` POST 在 `:228` 有检查，实际改密会被拒",
+      "match": [
+        {
+          "attacker": [
+            "deptmgr"
+          ],
+          "method": [
+            "GET",
+            "POST"
+          ],
+          "path": "^/system/user/(?:resetPwd|authRole)/\\d+$"
+        }
+      ]
+    }
+  ],
+  "own_values": {}
+}

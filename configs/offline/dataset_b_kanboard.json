@@ -1,0 +1,35 @@
+{
+  "name": "Dataset B — Kanboard v1.2.29 (PHP 8.2 + PicoDB)",
+  "output_dir": "/home/lhl/dhsa/evaluation/dataset_b/results/kanboard",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "roles": {
+    "admin": {
+      "http_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/admin_http.jsonl",
+      "mysql_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/admin_mysql.jsonl",
+      "truth_json": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/admin_truth.json"
+    },
+    "user": {
+      "http_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/user_http.jsonl",
+      "mysql_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/user_mysql.jsonl",
+      "truth_json": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/user_truth.json"
+    }
+  },
+  "peer_users": [
+    {
+      "name": "alice",
+      "http_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/user_http.jsonl",
+      "mysql_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/user_mysql.jsonl"
+    },
+    {
+      "name": "bob",
+      "http_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/peer_bob_http.jsonl",
+      "mysql_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/peer_bob_mysql.jsonl",
+      "truth_json": "/home/lhl/dhsa/evaluation/dataset_b/traces/kanboard/peer_bob_truth.json"
+    }
+  ]
+}

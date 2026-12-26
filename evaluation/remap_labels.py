@@ -1,0 +1,145 @@
+"""Remap legacy scenario-id live labels onto a re-run's scenario numbering.
+
+LEGACY TOOL: ground-truth files now use the definition-based ``dhsa-gt-v2``
+schema (see ``dhsa/ground_truth.py``) where a unit is matched to scenarios by
+its interface/role signature, so re-runs no longer need label migration.  This
+script only handles old files with top-level ``labels`` / ``ground_truth_ids``.
+
+A live run assigns scenario ids (live_001_vpev, ...) in plan-generation order.
+Re-running the pipeline with an improved crawler changes that order.  This
+tool matches every old detection to a new detection by an execution signature
+(attack type, category, attacker, victim, method, normalized URL, parameter
+key/value) and rewrites ``configs/<dataset>/ground_truth/<target>.json`` for the new ids.
+
+Usage:
+    python evaluation/remap_labels.py --old <old_live_results> --new <new_live_results> --write
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from dhsa.live import load_live_labels
+from dhsa.url_dedup import normalize_path
+
+CONFIG_GLOBS = {"a": "dataset_a/targets/*.json", "b": "dataset_b/targets/*.json"}
+
+
+def _signatures(det: dict) -> list[tuple]:
+    """Full signature first, then coarser fallbacks."""
+    url = det.get("url") or ""
+    base = (
+        det.get("attack_type"),
+        det.get("category"),
+        det.get("attacker"),
+        det.get("legit_actor"),
+        det.get("method"),
+        normalize_path(url),
+    )
+    full = base + (
+        det.get("channel") or "",
+        str(det.get("param_key") or ""),
+        str(det.get("target_value") or ""),
+    )
+    no_value = base + (det.get("channel") or "", str(det.get("param_key") or ""))
+    query_keys = tuple(sorted(k for k, _ in parse_qsl(urlsplit(url).query, keep_blank_values=True)))
+    return [full, no_value, base + (query_keys,), base]
+
+
+def _match(old_dets: list[dict], new_dets: list[dict]) -> dict[str, str]:
+    """Map old scenario -> new scenario (greedy, most specific signature first)."""
+    remaining = list(range(len(new_dets)))
+    pairs: dict[str, str] = {}
+    old_sigs = {d["scenario"]: _signatures(d) for d in old_dets}
+    new_sigs = {i: _signatures(d) for i, d in enumerate(new_dets)}
+    for level in range(max(len(s) for s in old_sigs.values())):
+        for old in old_dets:
+            sid = old["scenario"]
+            if sid in pairs or level >= len(old_sigs[sid]):
+                continue
+            sig = old_sigs[sid][level]
+            hits = [i for i in remaining if sig in new_sigs[i]]
+            if hits:
+                i = hits[0]
+                remaining.remove(i)
+                pairs[sid] = new_dets[i]["scenario"]
+    return pairs
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--old", required=True, type=Path, help="old live_results directory")
+    parser.add_argument("--new", required=True, type=Path, help="new live_results directory")
+    parser.add_argument("--write", action="store_true", help="overwrite configs/<dataset>/ground_truth files")
+    args = parser.parse_args()
+
+    for kind, pattern in CONFIG_GLOBS.items():
+        for cfg_path in sorted((ROOT / "configs").glob(pattern)):
+            cfg = json.loads(cfg_path.read_text())
+            app = Path(cfg["output_dir"]).name
+            old_rep = args.old / app / "dhsa_report.json"
+            new_rep = args.new / app / "dhsa_report.json"
+            if not old_rep.exists() or not new_rep.exists():
+                print(f"skip {app}: missing report")
+                continue
+            old_dets = json.loads(old_rep.read_text())["stages"]["live_detections"]["detections"]
+            new_dets = json.loads(new_rep.read_text())["stages"]["live_detections"]["detections"]
+            pairs = _match(old_dets, new_dets)
+
+            labels_path = cfg_path.parent.parent / "ground_truth" / f"{cfg_path.stem}.json"
+            data = json.loads(labels_path.read_text()) if labels_path.exists() else {}
+            old_labels = data.get("labels") or {}
+            old_gids = data.get("ground_truth_ids") or {}
+            new_labels, new_gids = {}, {}
+            unmatched = []
+            for old_sid, label in old_labels.items():
+                new_sid = pairs.get(old_sid)
+                if new_sid is None:
+                    unmatched.append((old_sid, label, old_gids.get(old_sid)))
+                    continue
+                new_labels[new_sid] = label
+                if old_sid in old_gids:
+                    new_gids[new_sid] = old_gids[old_sid]
+            out = dict(data)
+            out["labels"] = dict(sorted(new_labels.items()))
+            out["ground_truth_ids"] = dict(sorted(new_gids.items()))
+            # Ground-truth units whose old observation was not regenerated by the
+            # re-run are declared uncovered so they stay in the unit denominator.
+            covered_gids = set(new_gids.values())
+            uncovered = list(data.get("uncovered_ground_truth") or [])
+            have = {u.get("id") or u.get("ground_truth_id") for u in uncovered if isinstance(u, dict)}
+            for old_sid, label, gid in unmatched:
+                gid = gid or old_sid
+                if gid in covered_gids or gid in have:
+                    continue
+                uncovered.append(
+                    {
+                        "id": gid,
+                        "label": label,
+                        "attack_type": "UNKNOWN",
+                        "category": "uncovered_ground_truth",
+                        "reason": "not_exercised_after_rerun",
+                    }
+                )
+                have.add(gid)
+            out["uncovered_ground_truth"] = uncovered
+            print(
+                f"{app}: old {len(old_dets)} -> new {len(new_dets)} | "
+                f"labels {len(old_labels)} matched {len(new_labels)} unmatched {len(unmatched)}"
+            )
+            for item in unmatched:
+                print("    UNMATCHED", item)
+            if args.write:
+                labels_path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

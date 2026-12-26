@@ -1,0 +1,36 @@
+{
+  "name": "Dataset B — RuoYi v4.8.0 (Java 11 + Spring Boot + MyBatis + Shiro)",
+  "output_dir": "/home/lhl/dhsa/evaluation/dataset_b/results/ruoyi",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "roles": {
+    "admin": {
+      "http_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/admin_http.jsonl",
+      "mysql_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/admin_mysql.jsonl",
+      "truth_json": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/admin_truth.json"
+    },
+    "user": {
+      "http_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/user_http.jsonl",
+      "mysql_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/user_mysql.jsonl",
+      "truth_json": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/user_truth.json"
+    }
+  },
+  "peer_users": [
+    {
+      "name": "deptmgr",
+      "http_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/peer_deptmgr_http.jsonl",
+      "mysql_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/peer_deptmgr_mysql.jsonl",
+      "truth_json": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/peer_deptmgr_truth.json"
+    },
+    {
+      "name": "admin_rd_view",
+      "http_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/peer_admin_rd_view_http.jsonl",
+      "mysql_jsonl": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/peer_admin_rd_view_mysql.jsonl",
+      "truth_json": "/home/lhl/dhsa/evaluation/dataset_b/traces/ruoyi/peer_admin_rd_view_truth.json"
+    }
+  ]
+}

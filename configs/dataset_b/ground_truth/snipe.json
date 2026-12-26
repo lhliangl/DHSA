@@ -1,0 +1,143 @@
+{
+  "schema": "dhsa-gt-v2",
+  "units": [
+    {
+      "id": "A-SN-1",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`POST /hardware/history` — 任意登录用户可导入历史记录，改写资产归属并伪造 checkin/checkout 日志",
+      "source": "路由 `routes/web/hardware.php:84-86` 只挂 `auth`；`app/Http/Controllers/Assets/AssetsController.php:669-814` 的 `postImportHistory()` **没有 `authorize`/权限检查**（对照 `:647-652` 的 `getImportHistory()` 有 `authorize('admin')`）。方法解析上传 CSV 后直接执行 `$asset->assigned_to = ...; $asset->save()`、创建 Actionlog",
+      "match": [
+        {
+          "attacker": [
+            "lowuser"
+          ],
+          "method": "POST",
+          "path": "^/hardware/history$"
+        }
+      ]
+    },
+    {
+      "id": "A-SN-2",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`GET /locations/{locationId}/printassigned`、`/printallassigned` — 无 `assets.view`/`users.view` 的登录用户可读取任意地点的资产与用户列表",
+      "source": "路由 `routes/web.php:80-88` 仅 `auth`；`LocationsController.php:204-220` (`print_assigned`) 与 `:286-297` (`print_all_assigned`) 无 `authorize`，直接查询并渲染该地点 `users` 与 `assets`（含 model/category）",
+      "match": [
+        {
+          "attacker": [
+            "lowuser"
+          ],
+          "method": "GET",
+          "path": "^/locations/\\d+/(?:printassigned|printallassigned)$"
+        }
+      ]
+    },
+    {
+      "id": "A-SN-3",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`GET /api/v1/assets/selectlist`、`/users/selectlist`、`/accessories/selectlist`、`/consumables/selectlist`、`/licenses/selectlist`、`/kits/selectlist` — 无 `view.selectlists` 权限（甚至无任何资产/用户查看权限）的 API 用户可枚举资产与用户信息",
+      "source": "这些 `selectlist()` 方法缺少 `$this->authorize('view.selectlists')`，而同类 `SuppliersController.php:212`、`DepartmentsController.php:183`、`CategoriesController.php:237`、`StatuslabelsController.php:321`、`CompaniesController.php:183`、`ManufacturersController.php:249`、`AssetModelsController.php:253`、`LocationsController.php:327-334` 都调用了该 Gate。`AssetsController.php:548-593` 返回 asset tag/name/assigned user，`UsersController.php:323-369` 返回 username/email/employee_num",
+      "match": [
+        {
+          "attacker": [
+            "lowuser"
+          ],
+          "method": "GET",
+          "path": "^/api/v1/(?:assets|hardware|users|accessories|consumables|licenses|kits)/selectlist$"
+        }
+      ]
+    },
+    {
+      "id": "A-SN-4",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`POST /account/request/{itemType}/{itemId}/{cancel_by_admin?}/{requestingUser?}`",
+      "source": "`routes/web.php:430-433` 在 `auth` 组内；`ViewAssetsController.php:84-141` 直接把 URL 中的 `cancel_by_admin` 与 `requestingUser` 当管理员参数使用：`if (($item_request = $item->isRequestedBy($user))",
+      "match": [
+        {
+          "attacker": [
+            "lowuser"
+          ],
+          "method": "POST",
+          "path": "^/account/request/[^/]+/[^/]+(?:/[^/]*)*$"
+        }
+      ]
+    },
+    {
+      "id": "A-SN-5",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`GET /models/{modelId}/custom_fields` — 泄露模型自定义字段配置",
+      "source": "路由 `routes/web/models.php:57-63` 仅 `auth`；`AssetModelsController.php:285-288` `getCustomFields()` 无 `authorize`，直接渲染该模型的 custom fields 定义/默认值",
+      "match": [
+        {
+          "attacker": [
+            "lowuser"
+          ],
+          "method": "GET",
+          "path": "^/models/\\d+/custom_fields$"
+        }
+      ]
+    },
+    {
+      "id": "A-SN-6",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`GET /locations/{locationId}` — 无 `locations.view` 权限的登录用户可读取任意地点详情及资产/用户数量统计",
+      "source": "路由 `routes/web.php:92` 通过 `Route::resource('locations', LocationsController::class)` 仅挂 `auth`；`app/Http/Controllers/LocationsController.php:187-202` 的 `show()` 缺失 `$this->authorize('view', Location::class)`（对比同控制器 `index`/`create`/`edit`/`postRestore` 均调用了 `authorize`），直接查询并渲染 `locations/view`（含地点详情及资产/用户统计）",
+      "match": [
+        {
+          "attacker": [
+            "lowuser"
+          ],
+          "method": "GET",
+          "path": "^/locations/\\d+$"
+        }
+      ]
+    },
+    {
+      "id": "A-SN-7",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`GET /api/v1/statuslabels/{statuslabel}/deployable` — 无 `statuslabels.view` 权限的登录用户可探测任意状态标签的可部署属性",
+      "source": "路由 `routes/api.php:998-1003` 仅挂 `auth:api`；`app/Http/Controllers/Api/StatuslabelsController.php:301-309` 的 `checkIfDeployable()` 缺失 `$this->authorize()`（同控制器 `index`/`show`/`selectlist` 均校验权限并返回 403），直接返回任意状态标签是否可部署",
+      "match": [
+        {
+          "attacker": [
+            "lowuser"
+          ],
+          "method": "GET",
+          "path": "^/api/v1/statuslabels/\\d+/deployable$"
+        }
+      ]
+    },
+    {
+      "id": "A-SN-8",
+      "label": "VULN",
+      "attack_type": "VPEV",
+      "description": "`GET /modals/model` — 无模型/字段集查看权限的登录用户可读取全部自定义字段集列表",
+      "source": "路由 `routes/web.php:138-140` 仅挂 `auth`；`app/Http/Controllers/ModalController.php:20-52` 的 `show()` 缺失 `$this->authorize()`，直接渲染 `resources/views/modals/model.blade.php:16` -> `modals/partials/fieldset-select.blade.php:4` 并调用 `app/Helpers/Helper.php:649` 的 `Helper::customFieldsetList()` 泄露全部自定义字段集名称与 ID",
+      "match": [
+        {
+          "attacker": [
+            "lowuser"
+          ],
+          "method": "GET",
+          "path": "^/modals/model$"
+        }
+      ]
+    }
+  ],
+  "own_values": {
+    "lowuser": [
+      "lowuser",
+      "Low",
+      "User",
+      "Low User",
+      "EMP-LOW-7731",
+      "lowuser@snipe.local"
+    ]
+  }
+}

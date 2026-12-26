@@ -1,0 +1,99 @@
+{
+  "name": "Live DHSA — TARGET NAME",
+  "mode": "live",
+  "output_dir": "/home/lhl/dhsa/evaluation/live_results/target_name",
+  "matcher": {
+    "pre_ms": 50,
+    "post_ms": 200,
+    "burst_ms": 80
+  },
+  "filter_zero_sql": true,
+  "target": {
+    "base_url": "http://127.0.0.1:PORT",
+    "http_proxy": "http://127.0.0.1:8888",
+    "http_log": "/home/lhl/dhsa/env/logs/http_proxy.jsonl",
+    "mysql_log": "/home/lhl/dhsa/env/logs/mysql_proxy.jsonl",
+    "timeout_s": 20,
+    "idle_ms": 150,
+    "log_timeout_s": 5
+  },
+  "actors": [
+    {
+      "name": "admin",
+      "role": "admin",
+      "level": 2,
+      "login": {
+        "page": "/login",
+        "csrf": {
+          "regex": "name=\"_token\"\\s+value=\"([^\"]+)\"",
+          "field": "_token"
+        },
+        "url": "/login",
+        "method": "POST",
+        "form": {
+          "username": "admin",
+          "password": "admin"
+        },
+        "success": {
+          "url_not_contains": "/login"
+        }
+      },
+      "home": "/"
+    },
+    {
+      "name": "user",
+      "role": "user",
+      "level": 1,
+      "login": {
+        "page": "/login",
+        "csrf": {
+          "regex": "name=\"_token\"\\s+value=\"([^\"]+)\"",
+          "field": "_token"
+        },
+        "url": "/login",
+        "method": "POST",
+        "form": {
+          "username": "user",
+          "password": "user"
+        },
+        "success": {
+          "url_not_contains": "/login"
+        }
+      },
+      "home": "/"
+    }
+  ],
+  "peer_pairs": [
+    [
+      "user",
+      "admin"
+    ]
+  ],
+  "attack": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "anonymous": false,
+    "max_cases": 100,
+    "skip_paths": [
+      "login",
+      "logout",
+      "signin",
+      "signout"
+    ]
+  },
+  "extra_boilerplate_tables": [
+    "schema_version",
+    "settings"
+  ],
+  "crawl": {
+    "depth": 3,
+    "max_pages": 35,
+    "max_forms": 15,
+    "forms": true,
+    "max_scripts": 8,
+    "max_per_endpoint": 3
+  },
+  "database": "TARGET_DB"
+}
