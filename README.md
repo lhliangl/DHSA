@@ -13,7 +13,7 @@ Unlike prior dynamic approaches that rely solely on HTML response similarity, fr
 ## Method Overview
 
 <p align="center">
-  <img src="docs/figures/overview.png" alt="Overview of the DHSA Framework" width="100%">
+  <img src="docs/figures/overview.pdf" alt="Overview of the DHSA Framework" width="100%">
 </p>
 
 DHSA operates in three stages without modifying target application source code:
@@ -23,7 +23,7 @@ DHSA operates in three stages without modifying target application source code:
 3. **Dual Runtime Validation**: Before each replay, DHSA restores the clean database snapshot, re-authenticates the test user in an isolated session (refreshing session-bound CSRF tokens when configured), and validates replayed outcomes jointly across HTTP and MySQL (`dhsa/oracle.py`):
 
 <p align="center">
-  <img src="docs/figures/detect.png" alt="Dual Runtime Validation Workflow" width="95%">
+  <img src="docs/figures/detect.pdf" alt="Dual Runtime Validation Workflow" width="95%">
 </p>
 
 - **Write Validation (`INSERT` / `UPDATE` / `DELETE`)**: Confirms a vulnerability only when the transaction commits (autocommit or `COMMIT`), modifies at least one row (`affected_rows >= 1`, and `changed_rows >= 1` for `UPDATE`), and targets a protected record not owned by the test user.
@@ -40,8 +40,8 @@ dhsa/
 ├── environment.yml                    # Conda environment specification
 ├── LICENSE                            # MIT License
 ├── docs/figures/                      # Paper architecture & validation diagrams
-│   ├── overview.png
-│   └── detect.png
+│   ├── overview.pdf
+│   └── detect.pdf
 ├── dhsa/                              # Core DHSA Python package (python -m dhsa)
 │   ├── __main__.py                    # CLI entry point (match, dedup, rbp, ubp, evaluate, run)
 │   ├── live.py                        # End-to-end live crawler, attack planner & replayer
